@@ -1,18 +1,18 @@
 # ShopMind Android Recommendation Implementation Handoff
 
-This guide is intended for the Android Studio agent working on the ShopMind project. The source specification is **ShopMind On-Device Recommendation System.md** in the **shop-mind-model** project. Do not change the model contract or preprocessing behavior described there.
+This document records the Android recommendation contract and implementation. The model and metadata are bundled in `app/src/main/assets/`. Keep them from the same release. The model project contains the training and export pipeline.
 
 ## Findings from the current project
 
 - The app uses Kotlin, Jetpack Compose, Room, Koin, and Kotlin Serialization.
-- The LiteRT dependency is already declared in app/build.gradle.kts. The current version in the version catalog is 2.2.0. Check the API provided by this configured dependency before implementing the wrapper.
+- The LiteRT dependency is declared in the version catalog and used by `LiteRTRecommendationEngine`.
 - ProductEntity already contains the recommendation fields: category, brand, tags, price, discountPercentage, rating, and stock.
 - OrderEntity.status is a String, and OrderRepository.createOrder() records an order with status COMPLETED.
 - PurchaseHistoryItem is a simple projection, not a Room entity.
-- ProductDao.getPurchaseHistory() and getPurchasedProducts() currently include orders of every status. Update both so only completed orders are considered.
+- Recommendation purchase history and candidate queries are implemented in `ProductDao`; inspect the current query before changing order filtering.
 - The actual keys in feature_metadata.json are feature_dimension, feature_names, model_input_dimension, model_input_contract, and numeric_preprocessing. Parse those keys as written.
-- No .tflite file was found in the listed files of shop-mind-model; a .keras file is present. Find or generate the TFLite export using the model project's export script. Do not retrain the model. The final file must be placed at app/src/main/assets/recommendation_model.tflite.
-- At the time of inspection, the Android repository had local changes in app/build.gradle.kts, ProductDao.kt, PurchaseHistoryEntity.kt, and gradle/libs.versions.toml. Preserve those changes.
+- `app/src/main/assets/recommendation_model.tflite` is the current model asset; `feature_metadata.json` provides its feature contract and preprocessing values.
+- Run the recommendation unit tests with `./gradlew :app:testDebugUnitTest` (Windows: `gradlew.bat :app:testDebugUnitTest`).
 
 ## Contracts that must not change
 
@@ -73,9 +73,9 @@ Register metadata, encoder, profile builder, engine, and repository in the exist
 
 Before final UI integration, add unit tests for metadata parsing, numeric preprocessing, product vectors, and user profiles. Use identical input fixtures in Python and Android, including reference user 10026 if the matching data is available. Compare vectors with a small floating-point tolerance. Verify the model input has length 458 and the correct order, then compare the score for the same user/product pair against Python. Also check behavior for non-completed orders, zero stock, previously purchased products, and users with no purchases.
 
-### Step 10 — Run on a physical device and measure performance [DONE]
+### Step 10 — Run on a physical device and measure performance [PENDING]
 
-After the Python comparison passes, run the app on an Android device. Verify asset loading and inference, then measure latency and memory use. Report any remaining differences from Python.
+After the Python comparison passes, run the app on an Android device. Verify asset loading and inference, then measure latency and memory use. This device-level verification and performance measurement have not been recorded here.
 
 ## Likely files and locations to change
 

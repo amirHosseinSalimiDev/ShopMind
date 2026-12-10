@@ -1,3 +1,7 @@
+# Implementation Plan (Original Design)
+
+This file preserves the original design proposal. Its phase labels are historical and do not report the current app status. Use `README.md` and `Android_Recommendation_Implementation_Handoff.md` for current run instructions and recommendation details.
+
 # Phase 1 — Database Design (Done)
 
 Design the Room database around these entities:
